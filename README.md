@@ -65,6 +65,7 @@ README.md
 2. `bs_read_lines()` allocates a buffer and reads a line using `getline()`.
 3. The entered line and its character count are printed.
 4. `kill_terminal()` checks whether the input is `exit` (including the trailing newline) and stops the program.
+5. `parse_commands()` divides each line into individual commands using `strtok()`.
 
 ## Known limitations
 

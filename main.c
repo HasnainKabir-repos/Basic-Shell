@@ -2,12 +2,17 @@
 #include<stdlib.h>
 #include <stdbool.h>
 #include<string.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <unistd.h>
+
 #define BUFF_SIZE 1024
 
 char *bs_read_lines();
 void bs_loop();
 bool kill_terminal(char *buffer, size_t characters);
 char **parse_commands(char *buffer);
+int launch_command(char **args);
 
 void main(int argc, char *argv[]){
     bs_loop();
@@ -31,7 +36,8 @@ char *bs_read_lines(){
         exit(1);
     }
 
-    parse_commands(buffer);
+    char **args = parse_commands(buffer);
+    // launch_command(args);
     free(buffer);
     return buffer;
 }
@@ -78,6 +84,26 @@ char **parse_commands(char *buffer){
 
     commands[position] = NULL;
     return commands;
+}
+
+int launch_command(char **args){
+    pid_t pid, wpid;
+    int status;
+
+    pid = fork();
+    if(pid == 0){
+        if (execvp(args[0], args) == -1){
+            perror("Execvp failed");
+        }
+    }else if(pid < 0){
+        perror("Error forking");
+    }else {
+        do {
+            wpid = waitpid(pid, &status, WUNTRACED);
+        }while (!WIFEXITED(status) && !WIFSIGNALED(status));
+    }
+
+    return 1;
 }
 
 void bs_loop(){
